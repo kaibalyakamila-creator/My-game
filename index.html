@@ -1,140 +1,83 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tic Tac Toe</title>
-
-<style>
-body {
-  font-family: Arial;
-  text-align: center;
-  background: linear-gradient(135deg, #1e1e2f, #3a3a6a);
-  color: white;
-}
-
-h1 {
-  margin-top: 20px;
-}
-
-.board {
-  display: grid;
-  grid-template-columns: repeat(3, 100px);
-  gap: 10px;
-  justify-content: center;
-  margin-top: 30px;
-}
-
-.cell {
-  width: 100px;
-  height: 100px;
-  background: #2e2e4d;
-  font-size: 40px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  border-radius: 15px;
-  transition: 0.3s;
-}
-
-.cell:hover {
-  background: #5050a5;
-  transform: scale(1.05);
-}
-
-button {
-  margin-top: 20px;
-  padding: 10px 20px;
-  border: none;
-  background: #00c896;
-  color: white;
-  font-size: 16px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-button:hover {
-  background: #00a87a;
-}
-
-#status {
-  margin-top: 10px;
-}
-</style>
-</head>
-
-<body>
-
-<h1>🎮 Tic Tac Toe</h1>
-<h2 id="status">Player X Turn</h2>
+<h1>🎮 Tic Tac Toe (Play vs Computer)</h1>
+<h2 id="status">Your Turn (X)</h2>
 
 <div class="board" id="board"></div>
+<button onclick="resetGame()">Restart</button>
 
-<button onclick="resetGame()">Restart Game</button>
+<style>
+body { text-align:center; font-family:Arial; background:#1e1e2f; color:white;}
+.board { display:grid; grid-template-columns:repeat(3,100px); gap:10px; justify-content:center; margin-top:20px;}
+.cell { width:100px; height:100px; background:#2e2e4d; display:flex; align-items:center; justify-content:center; font-size:40px; cursor:pointer; border-radius:10px;}
+.cell:hover { background:#444; }
+button { margin-top:20px; padding:10px; background:#00c896; border:none; color:white;}
+</style>
 
 <script>
-let board = ["", "", "", "", "", "", "", "", ""];
-let currentPlayer = "X";
+let board = ["","","","","","","","",""];
 let gameActive = true;
 
 const statusDisplay = document.getElementById("status");
 const boardContainer = document.getElementById("board");
 
-function createBoard() {
-  boardContainer.innerHTML = "";
-  board.forEach((cell, index) => {
-    const div = document.createElement("div");
+function createBoard(){
+  boardContainer.innerHTML="";
+  board.forEach((cell,i)=>{
+    let div=document.createElement("div");
     div.classList.add("cell");
-    div.innerText = cell;
-    div.addEventListener("click", () => handleClick(index));
+    div.innerText=cell;
+    div.onclick=()=>playerMove(i);
     boardContainer.appendChild(div);
   });
 }
 
-function handleClick(index) {
-  if (board[index] !== "" || !gameActive) return;
-
-  board[index] = currentPlayer;
+function playerMove(i){
+  if(board[i]!==""||!gameActive) return;
+  board[i]="X";
   createBoard();
-  checkWinner();
-
-  currentPlayer = currentPlayer === "X" ? "O" : "X";
-  statusDisplay.innerText = "Player " + currentPlayer + " Turn";
+  if(checkWin("X")) return;
+  computerMove();
 }
 
-function checkWinner() {
-  const winPatterns = [
+function computerMove(){
+  let empty=board.map((v,i)=>v===""?i:null).filter(v=>v!==null);
+  if(empty.length===0) return;
+
+  let move=empty[Math.floor(Math.random()*empty.length)];
+  board[move]="O";
+  createBoard();
+  checkWin("O");
+}
+
+function checkWin(player){
+  const winPatterns=[
     [0,1,2],[3,4,5],[6,7,8],
     [0,3,6],[1,4,7],[2,5,8],
     [0,4,8],[2,4,6]
   ];
-
-  for (let pattern of winPatterns) {
-    let [a,b,c] = pattern;
-    if (board[a] && board[a] === board[b] && board[a] === board[c]) {
-      statusDisplay.innerText = "🎉 Player " + board[a] + " Wins!";
-      gameActive = false;
-      return;
+  
+  for(let p of winPatterns){
+    let [a,b,c]=p;
+    if(board[a]===player && board[b]===player && board[c]===player){
+      statusDisplay.innerText = player==="X"?"🎉 You Win!":"🤖 Computer Wins!";
+      gameActive=false;
+      return true;
     }
   }
 
-  if (!board.includes("")) {
-    statusDisplay.innerText = "😮 Draw!";
-    gameActive = false;
+  if(!board.includes("")){
+    statusDisplay.innerText="😮 Draw!";
+    gameActive=false;
+    return true;
   }
+  return false;
 }
 
-function resetGame() {
-  board = ["", "", "", "", "", "", "", "", ""];
-  currentPlayer = "X";
-  gameActive = true;
-  statusDisplay.innerText = "Player X Turn";
+function resetGame(){
+  board=["","","","","","","","",""];
+  gameActive=true;
+  statusDisplay.innerText="Your Turn (X)";
   createBoard();
 }
 
 createBoard();
 </script>
-
-</body>
-</html>
